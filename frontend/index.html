@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صاري تطوير الأصالة للمحاسبة</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/hyperformula@2.7.0/dist/hyperformula.min.js"></script>
+  <script src="api.js"></script>
+</head>
+<body>
+
+  <div id="bgImage" class="bg-image"></div>
+  <div class="bg-overlay"></div>
+  <div class="content-wrap">
+
+    <!-- SPLASH VIEW -->
+    <div id="splashView" class="view-splash">
+      <div id="logoCircle" class="logo-circle logo-glow" onclick="loadSheets()">
+        <img id="logoImg" src="../assets/لوغو.png" alt="صاري تطوير الأصالة">
+      </div>
+      <h1 class="splash-title gold-text">صاري تطوير الأصالة</h1>
+      <p style="color:var(--text-secondary);margin-top:4px;font-size:1.1rem;">للمحاسبة</p>
+      <p class="splash-hint">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        انقر الشعار لفتح الأوراق
+      </p>
+    </div>
+
+    <!-- SHEETS LIST VIEW (hidden initially) -->
+    <div id="sheetsView" class="view-sheets" style="display:none;">
+      <div class="logo-circle-small" onclick="goToSplash()">
+        <img src="../assets/لوغو.png" alt="صاري">
+      </div>
+      <h2 class="sheets-title gold-text">اختر الورقة</h2>
+      <p class="sheets-subtitle">اختر الورقة التي تريد تحريرها</p>
+      <div id="sheetsList" class="sheets-list"></div>
+    </div>
+
+    <!-- EDITOR VIEW (hidden initially) -->
+    <div id="editorView" class="view-editor" style="display:none;">
+
+      <!-- TOOLBAR -->
+      <div class="toolbar glass">
+        <div class="toolbar-row">
+          <div class="logo-circle-small" style="border-width:2px;flex-shrink:0;" onclick="goToSplash()">
+            <img src="../assets/لوغو.png" alt="صاري" style="width:40px;height:40px;">
+          </div>
+
+          <div class="search-box">
+            <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input id="searchInput" class="search-input" type="text" placeholder="بحث..." oninput="onSearch(this.value)">
+          </div>
+
+          <div class="toolbar-actions">
+            <button class="tb-btn outline" onclick="undoAction()" id="undoBtn" title="تراجع">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span class="tb-label">تراجع</span>
+              <span id="undoBadge" class="undo-badge" style="display:none;">0</span>
+            </button>
+            <button class="tb-btn outline" onclick="redoAction()" id="redoBtn" title="إعادة">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span class="tb-label">إعادة</span>
+            </button>
+            <button id="saveBtn" class="tb-btn save-btn" onclick="saveCurrentSheet()" title="حفظ">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span class="tb-label" id="saveLabel">حفظ</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-left">
+            <span id="currentSheetName" class="info-text" style="color:#FFD700;font-weight:bold;"></span>
+            <span id="modifiedBadge" class="info-unsaved" style="display:none;">غير محفوظ</span>
+          </div>
+          <div class="info-right">
+            <span class="info-text" id="cellCount"></span>
+            <span class="info-protection" id="protectionBadge" style="display:none;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              محمي
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formula Bar -->
+      <div class="formula-bar">
+        <span id="formulaBarRef" class="formula-bar-cellref">A1</span>
+        <span class="formula-bar-fx">fx</span>
+        <input id="formulaBarInput" class="formula-bar-input" type="text" placeholder="أدخل قيمة أو صيغة..." onkeydown="onFormulaKeyDown(event)" onblur="onFormulaBlur()" dir="rtl">
+      </div>
+
+      <!-- Sheet Tabs -->
+      <div class="editor-main-area">
+        <div id="sheetTabs" class="sheet-tabs"></div>
+
+        <!-- Table -->
+        <div class="data-table-wrap glass">
+          <div id="tableScroll" class="table-scroll">
+            <table id="dataTable" class="data-table">
+              <thead id="tableHead"></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <div id="tableSummary" class="table-summary">
+            <span id="summaryText">تحميل...</span>
+          </div>
+        </div>
+
+        <!-- Side Preview -->
+        <div id="sidePreview" class="side-preview" style="display:none;">
+          <div class="preview-header">
+            <div class="preview-header-left">
+              <span class="preview-title">معاينة الصف</span>
+              <span id="previewRowNum" class="preview-cell-count"></span>
+            </div>
+            <div class="preview-header-right">
+              <button class="preview-nav-btn" onclick="previewPrev()" id="previewPrevBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button class="preview-nav-btn" onclick="previewNext()" id="previewNextBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <button class="preview-nav-btn" onclick="closePreview()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="previewContent" class="preview-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
