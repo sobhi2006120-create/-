@@ -498,5 +498,10 @@ document.addEventListener('keydown', (e) => {
 /* =============================================================
    INIT
    ============================================================= */
-setBackground('../assets/خلفية.jpeg');
+setBackground('assets/خلفية.jpeg');
 showView('splash');
+
+// Register Service Worker for PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}

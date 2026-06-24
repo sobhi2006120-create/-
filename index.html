@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>صاري تطوير الأصالة للمحاسبة</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0a0a0a">
   <script src="https://cdn.jsdelivr.net/npm/hyperformula@2.7.0/dist/hyperformula.min.js"></script>
   <script src="api.js"></script>
 </head>
@@ -17,7 +19,7 @@
     <!-- SPLASH VIEW -->
     <div id="splashView" class="view-splash">
       <div id="logoCircle" class="logo-circle logo-glow" onclick="loadSheets()">
-        <img id="logoImg" src="../assets/لوغو.png" alt="صاري تطوير الأصالة">
+        <img id="logoImg" src="assets/لوغو.png" alt="صاري تطوير الأصالة">
       </div>
       <h1 class="splash-title gold-text">صاري تطوير الأصالة</h1>
       <p style="color:var(--text-secondary);margin-top:4px;font-size:1.1rem;">للمحاسبة</p>
@@ -30,7 +32,7 @@
     <!-- SHEETS LIST VIEW (hidden initially) -->
     <div id="sheetsView" class="view-sheets" style="display:none;">
       <div class="logo-circle-small" onclick="goToSplash()">
-        <img src="../assets/لوغو.png" alt="صاري">
+        <img src="assets/لوغو.png" alt="صاري">
       </div>
       <h2 class="sheets-title gold-text">اختر الورقة</h2>
       <p class="sheets-subtitle">اختر الورقة التي تريد تحريرها</p>
@@ -44,7 +46,7 @@
       <div class="toolbar glass">
         <div class="toolbar-row">
           <div class="logo-circle-small" style="border-width:2px;flex-shrink:0;" onclick="goToSplash()">
-            <img src="../assets/لوغو.png" alt="صاري" style="width:40px;height:40px;">
+            <img src="assets/لوغو.png" alt="صاري" style="width:40px;height:40px;">
           </div>
 
           <div class="search-box">
